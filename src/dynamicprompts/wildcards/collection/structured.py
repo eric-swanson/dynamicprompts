@@ -115,7 +115,9 @@ def parse_structured_file(file_path: Path) -> Iterable[tuple[str, WildcardCollec
         raise ValueError(f"Unexpected file extension: {file_path.suffix}")
 
     if isinstance(data, dict):
-        return _parse_structured_file_dict(data, file_path=file_path)
+        relative_parts = list(file_path.with_suffix("").parts)
+        wildcard_root = relative_parts[relative_parts.index("wildcards") + 1:]
+        return _parse_structured_file_dict(data, file_path=file_path, prefix=tuple(wildcard_root))
     if isinstance(data, list):
         # See if the data is a flat list of strings
         valid_entries = [e for e in data if isinstance(e, str)]
